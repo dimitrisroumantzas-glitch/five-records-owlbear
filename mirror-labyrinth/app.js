@@ -6,24 +6,57 @@
   const embedded = obr.isAvailable;
   const modalId = "gr.4keys.mirror-labyrinth/full";
   const isModal = new URL(location.href).searchParams.has("wide");
-  const roman = ["I","II","III","IV","V"];
+  // Bounds in pixels on the original 1672 × 941 artwork, ordered left to right.
+  const mirrorRects = [
+    [58,270,169,655], [404,315,498,624], [679,335,757,622],
+    [909,335,991,621], [1165,311,1266,628], [1498,270,1608,655]
+  ];
+  const doorRects = [
+    [213,263,370,647], [531,292,658,629], [780,303,892,625],
+    [1008,293,1139,630], [1299,264,1454,647]
+  ];
   const labels = ["Πρώτη","Δεύτερη","Τρίτη","Τέταρτη","Πέμπτη"];
   let state = game.initial(), role = "", ready = false, active = 0, door = 0;
   let pending = null, timeout, selectedEpoch = 0;
   const show = (id, value) => { const element = $(id); element.textContent = value; element.hidden = !value; };
-  const speech = window.speechSynthesis;
-  function speakable() {
-    return speech?.getVoices().find(voice => /^el\b/i.test(voice.lang));
+  const testimony = $("audio");
+  let playback = 0;
+  function stopVoice() {
+    playback++;
+    testimony.pause();
+    show("audio-status","");
   }
-  function chooseVoice(index) {
+  function chooseVoice(index, play = false) {
     active = index;
-    speech?.cancel();
+    stopVoice();
     const [name, words] = game.voices[index];
     $("speaker").textContent = name;
     $("quote").textContent = "«" + words + "»";
     [...$("voices").children].forEach((el,i) => el.setAttribute("aria-pressed",String(i === index)));
     show("observation","");
+    if (!play) return;
+    const ticket = playback;
+    const clip = "./assets/voices/" + name.toLowerCase() + ".mp3";
+    if (testimony.getAttribute("src") !== clip) testimony.src = clip;
+    else testimony.currentTime = 0;
+    testimony.play().catch(() => {
+      if (ticket === playback) show("audio-status","Το ηχητικό δεν ξεκίνησε. Πάτησε «Ακρόαση ξανά» για νέα δοκιμή.");
+    });
   }
+  function hotspot(rect, label, id, action) {
+    const [left, top, right, bottom] = rect;
+    const button = document.createElement("button");
+    button.type = "button"; button.id = id; button.className = "hotspot";
+    button.setAttribute("aria-label",label); button.title = label;
+    Object.assign(button.style, {
+      left: left / 1672 * 100 + "%", top: top / 941 * 100 + "%",
+      width: (right-left) / 1672 * 100 + "%", height: (bottom-top) / 941 * 100 + "%"
+    });
+    button.onclick = action;
+    return button;
+  }
+  document.addEventListener("visibilitychange",() => { if (document.hidden) stopVoice(); });
+  window.addEventListener("pagehide",stopVoice);
   function controls() {
     const busy = !ready || !!pending;
     for (const button of $("doors").children) button.disabled = busy || state.solved;
@@ -36,6 +69,8 @@
   function render(next) {
     if (!next || next.rev < state.rev) return;
     const reset = state.epoch !== next.epoch;
+    const newDoorAttempt = next.doorEvent && next.doorEvent !== state.doorEvent;
+    if (newDoorAttempt || reset || (next.solved && !state.solved)) stopVoice();
     state = next;
     if (reset || (pending && state.recent.includes(pending.id)) || state.solved ||
        (pending?.type === "inspect" && state.found) || (pending?.type === "hint" && state.hint)) {
@@ -47,12 +82,17 @@
     }
     if (reset) chooseVoice(0);
     $("doors").hidden = state.solved;
-    const art = state.solved ? "./assets/beyond.webp" : "./assets/chamber.webp";
+    $("mirrors").hidden = state.solved;
+    const art = state.solved ? "./assets/beyond.webp" : "./assets/chamber.webp?v=110";
     if ($("art").getAttribute("src") !== art) $("art").src = art;
-    $("art").alt = state.solved ? "Η αίθουσα των σπασμένων αναμνήσεων πέρα από το κατώφλι." : "Πέντε πέτρινες πύλες στη σειρά και καθρέφτες στους πλαϊνούς τοίχους.";
+    $("art").alt = state.solved ? "Η αίθουσα των σπασμένων αναμνήσεων πέρα από το κατώφλι." : "Πέντε πόρτες με αριθμούς I έως V. Έξι ψηλοί καθρέφτες εναλλάσσονται με τις πόρτες.";
     $("scene-title").textContent = state.solved ? "Η αίθουσα των σπασμένων αναμνήσεων" : "Οι πέντε πύλες";
-    $("scene-help").textContent = state.solved ? "Η πρώτη πόρτα ανοίγει προς τα μέσα. Ένα κομμάτι γυαλί κυλά και σταματά στη μύτη της μπότας σου." : "Επίλεξε μια πύλη για να πλησιάσεις.";
-    show("wrong", state.lastDoor && !state.solved ? labels[state.lastDoor-1]+" Πύλη · Το χέρι σου καθρεφτίζεται πίσω από το γυαλί. Η λαβή μένει ακίνητη." : "");
+    $("scene-help").textContent = state.solved ? "Η πρώτη πόρτα ανοίγει προς τα μέσα. Ένα κομμάτι γυαλί κυλά και σταματά στη μύτη της μπότας σου." : "Πάτησε έναν καθρέφτη για ακρόαση ή μια πόρτα για να δοκιμάσεις τη λαβή.";
+    const wrong = state.lastDoor > 1 && !state.solved;
+    show("wrong", wrong ? labels[state.lastDoor-1]+" Πύλη · Ζημιά 4D6" : "");
+    if (wrong && newDoorAttempt && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      $("wrong").animate([{opacity:.45},{opacity:1}],{duration:300});
+    }
     show("found", state.found ? game.discovery : "");
     show("hint", state.hint ? game.clue : "");
     controls();
@@ -83,17 +123,17 @@
     }
   }
   for (const [i,voice] of game.voices.entries()) {
+    const play = () => chooseVoice(i,true);
     const btn = document.createElement("button"); btn.textContent = voice[0];
-    btn.onclick = () => chooseVoice(i); $("voices").append(btn);
+    btn.onclick = play; $("voices").append(btn);
+    $("mirrors").append(hotspot(mirrorRects[i],"Καθρέφτης "+voice[0],"mirror-"+(i+1),play));
   }
-  [26.1,40.3,54.1,68.5,83.0].forEach((x,i) => {
-    const btn = document.createElement("button"); btn.className="door";
-    btn.id = "door-"+(i+1); btn.style.left=x+"%"; btn.setAttribute("aria-label",labels[i]+" Πύλη");
-    const plate = document.createElement("span"); plate.textContent=roman[i]; btn.append(plate);
-    btn.onclick = () => {
+  doorRects.forEach((rect,i) => {
+    const btn = hotspot(rect,labels[i]+" Πύλη","door-"+(i+1),() => {
+      stopVoice();
       door = i+1; selectedEpoch = state.epoch; $("choice-title").textContent=labels[i]+" Πύλη";
       $("choice").returnValue = "cancel"; $("choice").showModal();
-    };
+    });
     $("doors").append(btn);
   });
   $("choice").addEventListener("close",() => {
@@ -104,14 +144,7 @@
     else if (state.found) show("observation",game.discovery);
     else act("inspect");
   };
-  function refreshSpeech() {$("speak").hidden = !speakable();}
-  speech?.addEventListener("voiceschanged",refreshSpeech); refreshSpeech();
-  $("speak").onclick = () => {
-    const voice = speakable(); if (!voice) return;
-    speech.cancel();
-    const line = new SpeechSynthesisUtterance(game.voices[active][1]); line.voice=voice; line.lang="el-GR";
-    speech.speak(line);
-  };
+  $("speak").onclick = () => chooseVoice(active,true);
   $("dm").onclick = () => {
     if(role !== "GM") return;
     $("reset-confirm").hidden=true; $("solution").open=false; $("controls").showModal();
@@ -121,10 +154,11 @@
   $("keep").onclick = () => { $("reset-confirm").hidden=true; };
   $("restart").onclick = () => { $("controls").close(); act("reset"); };
   $("full").onclick = async () => {
+    stopVoice();
     try {
       if (embedded && isModal) await obr.modal.close(modalId);
       else if (embedded) {
-        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1");
+        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","110");
         await obr.modal.open({id:modalId,url:url.href,fullScreen:true,hideBackdrop:true,hidePaper:true});
       } else if(document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();

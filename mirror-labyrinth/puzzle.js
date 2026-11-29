@@ -21,6 +21,7 @@ const Labyrinth = (() => {
     switch (cmd.type) {
       case "door":
         if (state.solved || !Number.isInteger(cmd.door) || cmd.door < 1 || cmd.door > 5) return state;
+        next.doorEvent = cmd.id;
         next.lastDoor = cmd.door;
         next.solved = cmd.door === 1;
         break;
