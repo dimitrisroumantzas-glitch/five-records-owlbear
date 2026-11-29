@@ -1,0 +1,9 @@
+{
+  "name": "Mirror Labyrinth",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "description": "Οι πέντε πύλες του Deep Anchor. Ένας συνεργατικός γρίφος για τα 4 Κλειδιά.",
+  "icon": "./icon.svg",
+  "action": {"title":"Mirror Labyrinth","icon":"./icon.svg","popover":"./index.html","width":1140,"height":725},
+  "background_url": "./background.html"
+}

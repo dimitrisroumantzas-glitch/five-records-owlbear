@@ -1,0 +1,51 @@
+:root{color-scheme:dark;--wall:#151a1a;--panel:#1e2626;--line:#4c514a;--gold:#e6c189;--muted:#c1c5b9;--ink:#f3efdf;--serif:"Gloock","Noto Serif",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at top left,#30312a,transparent 42rem),var(--wall);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.48}
+main{width:min(1490px,100%);margin:auto;padding:18px clamp(14px,3.3vw,54px) 26px}
+header,.place,nav,.title,.caption,.interactions,.actions{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+.place{font-size:.75rem;letter-spacing:.16em;font-weight:650;color:var(--gold)}
+.place b{margin:0 .45em;color:#919184}
+button,summary{font:inherit;cursor:pointer}
+button{background:#242d2c;color:var(--ink);border:1px solid var(--line);padding:8px 14px;border-radius:3px}
+button:hover:not(:disabled),summary:hover{border-color:var(--gold);color:#ffe6b9}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.gold,button[aria-pressed=true]{background:#d8b580;color:#1d201b;border-color:#eacb98}
+nav button{padding:5px 11px}
+#full{font-size:23px;line-height:1.05;min-height:34px;min-width:38px}
+.title{justify-content:space-between;margin:17px 0 15px;flex-wrap:wrap;gap:4px 12px}
+h1,h2,h3,blockquote{font-family:var(--serif);font-weight:400;margin:0}
+h1{font-size:clamp(2em,4.2vw,4.4em);letter-spacing:-.045em;line-height:1.04}
+h2{font-size:1.4rem;line-height:1.2}
+#mode,.sub,.caption span{color:var(--muted);font-size:.84rem}
+.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(245px,1fr);gap:clamp(14px,2vw,32px);align-items:start}
+.stage{position:relative;aspect-ratio:1672/941;border:1px solid #796a50;background:#181b19;overflow:hidden}
+.stage img{display:block;width:100%;height:100%;object-fit:cover}
+.door{position:absolute;top:31%;height:37%;width:10%;transform:translateX(-50%);background:transparent;border:1px solid transparent;display:grid;align-items:end;justify-items:center;padding:0;color:#fff4dc}
+.door:hover:not(:disabled),.door:focus-visible{background:linear-gradient(transparent,#d7b77a44);border-color:#e1c18faa}
+.door span{display:grid;place-items:center;min-width:26px;line-height:1.4;background:#1c2222ed;border:1px solid #ad946a;box-shadow:0 2px 6px #0008;font:500 1rem Georgia,serif;padding:2px 4px}
+.caption{align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0 14px;border-bottom:1px solid var(--line)}
+.inscription{padding-top:15px}
+.inscription h2,small{font-family:var(--sans);font-size:.75rem;color:var(--gold);font-weight:600;letter-spacing:.065em}
+.inscription blockquote{margin:.4rem 0;color:#e5dfcd;font-size:clamp(.95rem,1.5vw,1.13rem);line-height:1.6}
+.voices{border:1px solid var(--line);background:linear-gradient(140deg,#293130,#1a2121);padding:clamp(12px,1.8vw,26px)}
+.sub{margin:5px 0 15px}
+#voices{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#voices button{padding:7px 3px;font-family:var(--serif)}
+.testimony{padding:17px 0 15px;border-bottom:1px solid var(--line)}
+.diamond{float:right;color:var(--gold);font-size:1.65rem;line-height:1}
+h3{color:var(--gold);font-size:1.36rem}
+.testimony blockquote{min-height:3.8em;margin-top:5px;font-size:1.06rem;line-height:1.5}
+.interactions{margin-top:14px;align-items:stretch;flex-wrap:wrap;gap:6px}
+.interactions button{font-size:.85rem;padding:7px 10px}
+#events p,#sync,#observation{padding:10px 14px;border-left:2px solid var(--gold);color:#eee6d4;background:#252d2b;margin:.7rem 0 0}
+dialog{background:#202828;border:1px solid #a89570;color:var(--ink);border-radius:4px;width:min(480px,94vw);padding:24px;max-height:90vh}
+dialog::backdrop{background:#050908c9}
+dialog h2{margin:.3em 0}
+.actions{justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+details{margin:18px 0;padding:10px 0;border-block:1px solid var(--line)}
+summary{color:var(--gold)}
+@media(max-width:760px){main{padding:10px 12px 20px}.layout{grid-template-columns:1fr}.title{margin:12px 0}.inscription{padding-top:9px}.voices{padding:14px}.caption{padding-bottom:8px}.door span{min-width:20px;font-size:.78rem}.testimony blockquote{min-height:0}}
+@media(max-width:420px){.place{font-size:.62rem;gap:4px}.place b{margin:0 .1em}nav{gap:4px}.title{gap:7px}.caption span{width:100%}}

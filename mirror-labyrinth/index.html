@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151a1a"><title>Mirror Labyrinth · Deep Anchor</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css"></head>
+<body>
+<main>
+<header><div class="place"><img src="./icon.svg" width="32" height="38" alt=""><span>4 ΚΛΕΙΔΙΑ <b> / </b> DEEP ANCHOR</span></div>
+<nav aria-label="Εργαλεία"><button id="dm" hidden>Αφηγητής</button><button id="full" aria-label="Πλήρης οθόνη" title="Πλήρης οθόνη">⛶</button></nav></header>
+<div class="title"><h1>Mirror Labyrinth</h1><span id="mode" role="status">Σύνδεση…</span></div>
+<div class="layout"><section class="world" aria-label="Ο θάλαμος με τις πέντε πύλες">
+<div class="stage" id="stage"><img id="art" src="./assets/chamber.webp" alt="Πέντε πέτρινες πύλες στη σειρά. Στον πλαϊνό καθρέφτη διακρίνεται η Sirena."><div id="doors"></div></div>
+<div class="caption"><h2 id="scene-title">Οι πέντε πύλες</h2><span id="scene-help">Επίλεξε μια πύλη για να πλησιάσεις.</span></div>
+<section class="inscription"><h2>Η επιγραφή στο δάπεδο</h2><blockquote>«Πέντε είδωλα κοιτούν το σκοτάδι. Μόνο ένα λέει την αλήθεια, τα άλλα τέσσερα ψεύδονται για πάντα. Βρείτε τον φιλαλήθη και θα βρείτε την πύλη. Αν εμπιστευτείτε ψεύτη, οι καθρέφτες θα γίνουν οι τάφοι σας.»</blockquote></section>
+</section>
+<aside class="voices"><h2>Τα είδωλα</h2><p class="sub">Πλησίασε έναν καθρέφτη για να ακούσεις τη μαρτυρία του.</p>
+<div id="voices" aria-label="Επιλογή ειδώλου"></div>
+<div class="testimony" aria-live="polite"><span class="diamond" aria-hidden="true">◇</span><h3 id="speaker"></h3><blockquote id="quote"></blockquote></div>
+<div class="interactions"><button id="inspect">Κοίταξε από το πλάι</button><button id="speak" hidden>Ακρόαση</button></div>
+<p id="observation" role="status" hidden></p>
+</aside></div>
+<section id="events" aria-live="polite" aria-label="Τι βλέπει η ομάδα"><p id="wrong" hidden></p><p id="found" hidden></p><p id="hint" hidden></p></section>
+<p id="sync" role="status" hidden></p>
+</main>
+<dialog id="choice"><form method="dialog"><small>Οι πέντε πύλες</small><h2 id="choice-title"></h2><p>Αγγίζεις τη λαβή. Θέλεις να την τραβήξεις;</p><div class="actions"><button value="cancel" autofocus>Πίσω</button><button class="gold" value="yes">Τράβηξε τη λαβή</button></div></form></dialog>
+<dialog id="controls"><form method="dialog"><small>Χειριστήρια αφηγητή</small><h2>Mirror Labyrinth</h2>
+<p>Με επιτυχημένο Intelligence (Investigation), DC 13, μπορείς να δώσεις στην ομάδα το στοιχείο για τον Nyx και την Elora.</p><button type="button" id="give">Δώσε το στοιχείο στην ομάδα</button>
+<details id="solution"><summary>Δες τη λύση ιδιωτικά</summary><p>Η Sirena λέει την αλήθεια. Η έξοδος είναι η πρώτη πύλη από αριστερά.</p><p>Ο Nyx και η Elora θα έλεγαν αλήθεια μαζί, άρα αποκλείεται η τρίτη πύλη. Για ζυγή πύλη θα είχαν δίκιο ο Killua και ο Gogo. Η ξένη επιφάνεια της Jade επιτρέπει να δείτε τον βράχο πίσω από την πέμπτη.</p></details>
+<div class="actions"><button type="button" id="reset">Επαναφορά γρίφου</button><button value="close" autofocus>Κλείσιμο</button></div>
+<div id="reset-confirm" hidden><p>Να επιστρέψει ο γρίφος στην αρχή για όλη την ομάδα;</p><div class="actions"><button type="button" id="keep">Ακύρωση</button><button type="button" id="restart" class="gold">Ναι, επαναφορά</button></div></div></form></dialog>
+<script src="./sdk.js"></script><script src="./puzzle.js"></script><script src="./app.js"></script></body></html>
