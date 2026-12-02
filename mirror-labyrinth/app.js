@@ -16,38 +16,38 @@
     [1008,293,1139,630], [1299,264,1454,647]
   ];
   const labels = ["Πρώτη","Δεύτερη","Τρίτη","Τέταρτη","Πέμπτη"];
-  let state = game.initial(), role = "", ready = false, active = 0, door = 0;
+  let state = game.initial(), role = "", ready = false, door = 0;
   let pending = null, timeout, selectedEpoch = 0;
-  const show = (id, value) => { const element = $(id); element.textContent = value; element.hidden = !value; };
   const testimony = $("audio");
-  let playback = 0;
+  let playback = 0, noticeTimer, damageTimer;
+  function notice(words, duration = 6500) {
+    clearTimeout(noticeTimer);
+    $("message").textContent = words;
+    $("message").hidden = !words;
+    if (words) noticeTimer = setTimeout(() => { $("message").hidden = true; }, duration);
+  }
   function stopVoice() {
     playback++;
     testimony.pause();
-    show("audio-status","");
   }
-  function chooseVoice(index, play = false) {
-    active = index;
+  function playVoice(index) {
     stopVoice();
+    notice("");
     const [name, words] = game.voices[index];
-    $("speaker").textContent = name;
-    $("quote").textContent = "«" + words + "»";
-    [...$("voices").children].forEach((el,i) => el.setAttribute("aria-pressed",String(i === index)));
-    show("observation","");
-    if (!play) return;
+    $("transcript").textContent = name + " · " + words;
     const ticket = playback;
-    const clip = "./assets/voices/" + name.toLowerCase() + ".mp3";
+    const clip = "./assets/voices/" + name.toLowerCase() + ".mp3?v=120";
     if (testimony.getAttribute("src") !== clip) testimony.src = clip;
     else testimony.currentTime = 0;
     testimony.play().catch(() => {
-      if (ticket === playback) show("audio-status","Το ηχητικό δεν ξεκίνησε. Πάτησε «Ακρόαση ξανά» για νέα δοκιμή.");
+      if (ticket === playback) notice("Το ηχητικό δεν ξεκίνησε. Πάτησε ξανά τον καθρέφτη.");
     });
   }
   function hotspot(rect, label, id, action) {
     const [left, top, right, bottom] = rect;
     const button = document.createElement("button");
     button.type = "button"; button.id = id; button.className = "hotspot";
-    button.setAttribute("aria-label",label); button.title = label;
+    button.setAttribute("aria-label",label);
     Object.assign(button.style, {
       left: left / 1672 * 100 + "%", top: top / 941 * 100 + "%",
       width: (right-left) / 1672 * 100 + "%", height: (bottom-top) / 941 * 100 + "%"
@@ -60,41 +60,47 @@
   function controls() {
     const busy = !ready || !!pending;
     for (const button of $("doors").children) button.disabled = busy || state.solved;
-    $("inspect").disabled = busy || state.solved;
+
     $("give").disabled = busy || state.solved || state.hint;
     $("restart").disabled = busy;
     $("dm").hidden = role !== "GM";
     if (role !== "GM" && $("controls").open) $("controls").close();
   }
-  function render(next) {
+  function render(next, announce = true) {
     if (!next || next.rev < state.rev) return;
-    const reset = state.epoch !== next.epoch;
-    const newDoorAttempt = next.doorEvent && next.doorEvent !== state.doorEvent;
-    if (newDoorAttempt || reset || (next.solved && !state.solved)) stopVoice();
+    const previous = state;
+    const reset = previous.epoch !== next.epoch;
+    const attempt = next.doorEvent && next.doorEvent !== previous.doorEvent;
     state = next;
     if (reset || (pending && state.recent.includes(pending.id)) || state.solved ||
-       (pending?.type === "inspect" && state.found) || (pending?.type === "hint" && state.hint)) {
-      pending = null; clearTimeout(timeout); show("sync","");
+        (pending?.type === "inspect" && state.found) || (pending?.type === "hint" && state.hint)) {
+      pending = null; clearTimeout(timeout);
     }
-    if (reset || state.solved) {
+    if (reset || state.solved || attempt) {
+      stopVoice();
+      notice("");
+      clearTimeout(damageTimer); $("wrong").hidden = true;
       if ($("choice").open) $("choice").close("cancel");
-      show("observation","");
+      if ($("inscription").open) $("inscription").close();
     }
-    if (reset) chooseVoice(0);
-    $("doors").hidden = state.solved;
-    $("mirrors").hidden = state.solved;
+    if (reset) $("transcript").textContent = "";
+    $("doors").hidden = $("mirrors").hidden = $("floor").hidden = state.solved;
     const art = state.solved ? "./assets/beyond.webp" : "./assets/chamber.webp?v=110";
     if ($("art").getAttribute("src") !== art) $("art").src = art;
-    $("art").alt = state.solved ? "Η αίθουσα των σπασμένων αναμνήσεων πέρα από το κατώφλι." : "Πέντε πόρτες με αριθμούς I έως V. Έξι ψηλοί καθρέφτες εναλλάσσονται με τις πόρτες.";
-    $("scene-title").textContent = state.solved ? "Η αίθουσα των σπασμένων αναμνήσεων" : "Οι πέντε πύλες";
-    $("scene-help").textContent = state.solved ? "Η πρώτη πόρτα ανοίγει προς τα μέσα. Ένα κομμάτι γυαλί κυλά και σταματά στη μύτη της μπότας σου." : "Πάτησε έναν καθρέφτη για ακρόαση ή μια πόρτα για να δοκιμάσεις τη λαβή.";
-    const wrong = state.lastDoor > 1 && !state.solved;
-    show("wrong", wrong ? labels[state.lastDoor-1]+" Πύλη · Ζημιά 4D6" : "");
-    if (wrong && newDoorAttempt && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      $("wrong").animate([{opacity:.45},{opacity:1}],{duration:300});
+    $("art").alt = state.solved ? "Η αίθουσα των σπασμένων αναμνήσεων πέρα από το κατώφλι." : "Πέντε αριθμημένες πόρτες εναλλάσσονται με έξι ψηλούς καθρέφτες.";
+    if (announce && ready && attempt && state.lastDoor > 1 && !state.solved) {
+      $("wrong").textContent = labels[state.lastDoor-1]+" Πύλη · Ζημιά 4D6";
+      $("wrong").hidden = false;
+      damageTimer = setTimeout(() => { $("wrong").hidden = true; },4500);
     }
-    show("found", state.found ? game.discovery : "");
-    show("hint", state.hint ? game.clue : "");
+    $("known-found").textContent = game.discovery;
+    $("known-hint").textContent = game.clue;
+    $("known-found").hidden = !state.found;
+    $("known-hint").hidden = !state.hint;
+    if (announce && ready && !reset && !state.solved) {
+      if (state.found && !previous.found) notice(game.discovery,11000);
+      else if (state.hint && !previous.hint) notice(game.clue,9000);
+    }
     controls();
   }
   async function act(type, extra = {}) {
@@ -106,7 +112,7 @@
       render(next);
       return;
     }
-    pending = cmd; controls(); show("sync","Η ομάδα δοκιμάζει…");
+    pending = cmd; controls();
     try {
       await obr.broadcast.sendMessage(game.channel,cmd,{destination:"ALL"});
       if (pending !== cmd) return;
@@ -115,19 +121,48 @@
         try {render((await obr.room.getMetadata())[game.key] || game.initial());} catch {}
         if (pending !== cmd) return;
         pending = null; controls();
-        show("sync","Η ενέργεια δεν επιβεβαιώθηκε. Έλεγξε ότι ο DM είναι συνδεδεμένος και δοκίμασε ξανά.");
+        notice("Η ενέργεια δεν επιβεβαιώθηκε. Έλεγξε ότι ο DM είναι συνδεδεμένος και δοκίμασε ξανά.");
       },4800);
     } catch {
       pending = null; controls();
-      show("sync","Η αποστολή απέτυχε. Δοκίμασε ξανά.");
+      notice("Η αποστολή απέτυχε. Δοκίμασε ξανά.");
     }
   }
-  for (const [i,voice] of game.voices.entries()) {
-    const play = () => chooseVoice(i,true);
-    const btn = document.createElement("button"); btn.textContent = voice[0];
-    btn.onclick = play; $("voices").append(btn);
-    $("mirrors").append(hotspot(mirrorRects[i],"Καθρέφτης "+voice[0],"mirror-"+(i+1),play));
+  function inspectMirror(index) {
+    stopVoice();
+    if (index !== 5) notice(game.bolted);
+    else if (state.found) notice(game.discovery,11000);
+    else act("inspect");
   }
+  for (const [i,voice] of game.voices.entries()) {
+    let timer, startX, startY, inspected = false;
+    const button = hotspot(mirrorRects[i],"Καθρέφτης "+voice[0],"mirror-"+(i+1),() => {
+      if (!inspected) playVoice(i);
+      inspected = false;
+    });
+    button.setAttribute("aria-describedby","mirror-help");
+    function inspectOnce() {
+      clearTimeout(timer);
+      if (!inspected) inspectMirror(i);
+      inspected = true;
+    }
+    button.onpointerdown = event => {
+      clearTimeout(timer); inspected = false; startX = event.clientX; startY = event.clientY;
+      if (event.button === 0) timer = setTimeout(inspectOnce,650);
+    };
+    button.onpointermove = event => {
+      if (Math.hypot(event.clientX-startX,event.clientY-startY)>10) clearTimeout(timer);
+    };
+    button.onpointerup = button.onpointercancel = button.onpointerleave = () => clearTimeout(timer);
+    button.oncontextmenu = event => { event.preventDefault(); inspectOnce(); };
+    button.onkeydown = event => {
+      if (event.shiftKey && event.key === "Enter") {
+        event.preventDefault(); if (!event.repeat) inspectMirror(i);
+      } else if (event.key === "Enter" || event.key === " ") inspected = false;
+    };
+    $("mirrors").append(button);
+  }
+  $("floor").onclick = () => { stopVoice(); $("inscription").showModal(); };
   doorRects.forEach((rect,i) => {
     const btn = hotspot(rect,labels[i]+" Πύλη","door-"+(i+1),() => {
       stopVoice();
@@ -139,12 +174,6 @@
   $("choice").addEventListener("close",() => {
     if ($("choice").returnValue==="yes" && !state.solved && selectedEpoch === state.epoch) act("door",{door});
   });
-  $("inspect").onclick = () => {
-    if (active !== 5) show("observation",game.bolted);
-    else if (state.found) show("observation",game.discovery);
-    else act("inspect");
-  };
-  $("speak").onclick = () => chooseVoice(active,true);
   $("dm").onclick = () => {
     if(role !== "GM") return;
     $("reset-confirm").hidden=true; $("solution").open=false; $("controls").showModal();
@@ -153,19 +182,28 @@
   $("reset").onclick = () => { $("reset-confirm").hidden=false; $("keep").focus(); };
   $("keep").onclick = () => { $("reset-confirm").hidden=true; };
   $("restart").onclick = () => { $("controls").close(); act("reset"); };
-  $("full").onclick = async () => {
+  async function toggleFullscreen() {
+    if ($("controls").open) $("controls").close();
     stopVoice();
     try {
       if (embedded && isModal) await obr.modal.close(modalId);
       else if (embedded) {
-        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","110");
+        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","120");
         await obr.modal.open({id:modalId,url:url.href,fullScreen:true,hideBackdrop:true,hidePaper:true});
       } else if(document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-    } catch { show("sync","Η πλήρης οθόνη δεν είναι διαθέσιμη σε αυτό το παράθυρο."); }
+    } catch { notice("Η πλήρης οθόνη δεν είναι διαθέσιμη σε αυτό το παράθυρο."); }
   };
-  if (isModal) { $("full").textContent="×"; $("full").setAttribute("aria-label","Κλείσιμο πλήρους οθόνης"); }
-  chooseVoice(0); render(state);
+  $("full").onclick = toggleFullscreen;
+  if (isModal) $("full").textContent="Κλείσιμο πλήρους οθόνης";
+  $("stage").ondblclick = event => { if (event.target === $("art")) toggleFullscreen(); };
+  document.addEventListener("keydown",event => {
+    if (document.querySelector("dialog[open]") || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key.toLowerCase() === "f" || (isModal && event.key === "Escape")) {
+      event.preventDefault(); toggleFullscreen();
+    }
+  });
+  render(state);
   if (embedded) {
     obr.onReady(async () => {
       try {
@@ -173,14 +211,15 @@
         obr.player.onChange(player => {role = player.role; controls();});
         role = await obr.player.getRole();
         const metadata = await obr.room.getMetadata();
-        ready = true; $("mode").textContent="Owlbear Rodeo";
-        render(metadata[game.key] || state); controls();
-      } catch {show("sync","Το δωμάτιο δεν απαντά. Κλείσε και άνοιξε ξανά το extension.");}
+        ready = true;
+        render(metadata[game.key] || state,false); controls();
+      } catch {notice("Το δωμάτιο δεν απαντά. Κλείσε και άνοιξε ξανά το extension.");}
     });
   } else {
-    role="GM"; ready=true; $("mode").textContent="Τοπική δοκιμή";
+    role = new URL(location.href).searchParams.get("dm") === "1" ? "GM" : "PLAYER";
+    ready = true;
     let saved;
     try {saved=JSON.parse(localStorage.getItem(game.key));} catch {}
-    render(saved?.recent && Number.isInteger(saved.rev) ? saved : state);
+    render(saved?.recent && Number.isInteger(saved.rev) ? saved : state,false);
   }
 })();

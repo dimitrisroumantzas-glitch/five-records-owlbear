@@ -118,5 +118,8 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Greek testimony recordings in assets/voices/
-Synthesized with Piper and the el_GR-rapunzelina-low voice.
-Model card: https://huggingface.co/rhasspy/piper-voices/tree/main/el/el_GR/rapunzelina/low
+Synthetic performances generated with myned-ai/Pocket TTS — Greek, based on Kyutai Pocket TTS.
+Model and preset voice profiles: https://huggingface.co/myned-ai/pocket-tts-greek
+Model license: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+The scene uses new Greek dialogue performances, paced and mixed for playback in the chamber.
+Voice profiles: Athina (Sirena), Spyros (Nyx), Kostas (Killua), Nikos (Gogo), Eleni (Elora), Katerina (Jade).
