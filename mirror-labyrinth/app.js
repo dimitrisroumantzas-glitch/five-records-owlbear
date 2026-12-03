@@ -20,6 +20,12 @@
   let pending = null, timeout, selectedEpoch = 0;
   const testimony = $("audio");
   let playback = 0, noticeTimer, damageTimer;
+  let litMirror = null;
+  function extinguishName() {
+    litMirror?.classList.remove("speaking");
+    litMirror = null;
+  }
+  testimony.addEventListener("ended", () => { if (testimony.ended) extinguishName(); });
   function notice(words, duration = 6500) {
     clearTimeout(noticeTimer);
     $("message").textContent = words;
@@ -29,18 +35,24 @@
   function stopVoice() {
     playback++;
     testimony.pause();
+    extinguishName();
   }
   function playVoice(index) {
     stopVoice();
     notice("");
     const [name, words] = game.voices[index];
+    litMirror = $("mirror-" + (index + 1));
+    litMirror.classList.add("speaking");
     $("transcript").textContent = name + " · " + words;
     const ticket = playback;
-    const clip = "./assets/voices/" + name.toLowerCase() + ".mp3?v=120";
+    const clip = "./assets/voices/" + name.toLowerCase() + ".mp3?v=130";
     if (testimony.getAttribute("src") !== clip) testimony.src = clip;
     else testimony.currentTime = 0;
     testimony.play().catch(() => {
-      if (ticket === playback) notice("Το ηχητικό δεν ξεκίνησε. Πάτησε ξανά τον καθρέφτη.");
+      if (ticket === playback) {
+        extinguishName();
+        notice("Το ηχητικό δεν ξεκίνησε. Πάτησε ξανά τον καθρέφτη.");
+      }
     });
   }
   function hotspot(rect, label, id, action) {
@@ -141,6 +153,11 @@
       inspected = false;
     });
     button.setAttribute("aria-describedby","mirror-help");
+    const nameplate = document.createElement("span");
+    nameplate.className = "mirror-name";
+    nameplate.setAttribute("aria-hidden", "true");
+    nameplate.textContent = voice[0];
+    button.append(nameplate);
     function inspectOnce() {
       clearTimeout(timer);
       if (!inspected) inspectMirror(i);
@@ -162,6 +179,8 @@
     };
     $("mirrors").append(button);
   }
+  const inscription = Array.from($("floor").querySelectorAll("textPath"), arc => arc.textContent).join(" ");
+  $("inscription-words").textContent = "«" + inscription + "»";
   $("floor").onclick = () => { stopVoice(); $("inscription").showModal(); };
   doorRects.forEach((rect,i) => {
     const btn = hotspot(rect,labels[i]+" Πύλη","door-"+(i+1),() => {
@@ -188,7 +207,7 @@
     try {
       if (embedded && isModal) await obr.modal.close(modalId);
       else if (embedded) {
-        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","120");
+        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","130");
         await obr.modal.open({id:modalId,url:url.href,fullScreen:true,hideBackdrop:true,hidePaper:true});
       } else if(document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();

@@ -1,10 +1,25 @@
 <!doctype html>
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050606"><title>Mirror Labyrinth · Deep Anchor</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=120"></head>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050606"><title>Mirror Labyrinth · Deep Anchor</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=130"></head>
 <body><main aria-label="Mirror Labyrinth">
 <section class="stage" id="stage" aria-label="Ο θάλαμος των καθρεφτών">
 <img id="art" src="./assets/chamber.webp?v=110" alt="Πέντε αριθμημένες πόρτες, έξι καθρέφτες και ένας πέτρινος δίσκος στο δάπεδο.">
 <div id="mirrors"></div><div id="doors"></div>
-<button type="button" class="hotspot" id="floor" aria-label="Διάβασε την επιγραφή στο δάπεδο"></button>
+<button type="button" class="hotspot" id="floor" aria-label="Διάβασε την επιγραφή στο δάπεδο" aria-haspopup="dialog">
+<svg viewBox="0 0 596 128" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="back-rim" d="M 28,64 A 270,47 0 0 1 568,64"/>
+    <path id="back-inner" d="M 60,64 A 238,29 0 0 1 536,64"/>
+    <path id="front-inner" d="M 60,60 A 238,30 0 0 0 536,60"/>
+    <path id="front-rim" d="M 28,60 A 270,50 0 0 0 568,60"/>
+  </defs>
+  <g text-anchor="middle" class="engraving">
+    <text><textPath href="#back-rim" startOffset="50%">Πέντε είδωλα κοιτούν το σκοτάδι.</textPath></text>
+    <text><textPath href="#back-inner" startOffset="50%">Μόνο ένα λέει την αλήθεια, τα άλλα τέσσερα ψεύδονται για πάντα.</textPath></text>
+    <text><textPath href="#front-inner" startOffset="50%">Βρείτε τον φιλαλήθη και θα βρείτε την πύλη.</textPath></text>
+    <text><textPath href="#front-rim" startOffset="50%">Αν εμπιστευτείτε ψεύτη, οι καθρέφτες θα γίνουν οι τάφοι σας.</textPath></text>
+  </g>
+</svg>
+</button>
 <p id="wrong" class="notice damage" role="status" hidden></p>
 <p id="message" class="notice" role="status" hidden></p>
 </section>
@@ -13,7 +28,7 @@
 <audio id="audio" preload="none"></audio>
 <button id="dm" type="button" hidden>Αφηγητής</button>
 </main>
-<dialog id="inscription"><form method="dialog"><h2>Η επιγραφή στο δάπεδο</h2><blockquote>«Πέντε είδωλα κοιτούν το σκοτάδι. Μόνο ένα λέει την αλήθεια, τα άλλα τέσσερα ψεύδονται για πάντα. Βρείτε τον φιλαλήθη και θα βρείτε την πύλη. Αν εμπιστευτείτε ψεύτη, οι καθρέφτες θα γίνουν οι τάφοι σας.»</blockquote>
+<dialog id="inscription" aria-labelledby="inscription-title"><form method="dialog"><h2 id="inscription-title">Η επιγραφή στο δάπεδο</h2><blockquote id="inscription-words"></blockquote>
 <p id="known-found" hidden></p><p id="known-hint" hidden></p><div class="actions"><button value="close" autofocus>Κλείσιμο</button></div></form></dialog>
 <dialog id="choice"><form method="dialog"><small>Οι πέντε πύλες</small><h2 id="choice-title"></h2><p>Αγγίζεις τη λαβή. Θέλεις να την τραβήξεις;</p><div class="actions"><button value="cancel" autofocus>Πίσω</button><button class="gold" value="yes">Τράβηξε τη λαβή</button></div></form></dialog>
 <dialog id="controls"><form method="dialog"><small>Χειριστήρια αφηγητή</small><h2>Mirror Labyrinth</h2>
@@ -22,4 +37,4 @@
 <details id="solution"><summary>Δες τη λύση ιδιωτικά</summary><p>Η Sirena λέει την αλήθεια. Η έξοδος είναι η πρώτη πύλη από αριστερά.</p><p>Ο Nyx και η Elora θα έλεγαν αλήθεια μαζί, άρα αποκλείεται η τρίτη πύλη. Για ζυγή πύλη θα είχαν δίκιο ο Killua και ο Gogo. Η ξένη επιφάνεια της Jade επιτρέπει να δείτε τον βράχο πίσω από την πέμπτη.</p></details>
 <div class="actions"><button type="button" id="reset">Επαναφορά γρίφου</button><button value="close" autofocus>Κλείσιμο</button></div>
 <div id="reset-confirm" hidden><p>Να επιστρέψει ο γρίφος στην αρχή για όλη την ομάδα;</p><div class="actions"><button type="button" id="keep">Ακύρωση</button><button type="button" id="restart" class="gold">Ναι, επαναφορά</button></div></div></form></dialog>
-<script src="./sdk.js"></script><script src="./puzzle.js?v=120"></script><script src="./app.js?v=120"></script></body></html>
+<script src="./sdk.js"></script><script src="./puzzle.js?v=130"></script><script src="./app.js?v=130"></script></body></html>

@@ -3,7 +3,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:#050606;color:var(--ink);font-size:16px;line-height:1.55}
 main{width:100%;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden}
-.stage{position:relative;width:min(100%,calc(100vh * 1672 / 941));width:min(100%,calc(100dvh * 1672 / 941));aspect-ratio:1672/941;isolation:isolate}
+.stage{position:relative;width:min(100%,calc(100vh * 1672 / 941));width:min(100%,calc(100dvh * 1672 / 941));aspect-ratio:1672/941;isolation:isolate;container-type:inline-size}
 .stage img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 button,summary{font:inherit;cursor:pointer}
 button{color:var(--ink);background:#263030;border:1px solid var(--line);border-radius:3px;padding:8px 14px}
@@ -12,7 +12,27 @@ button:disabled{opacity:.5;cursor:default}
 button.gold{background:#d8b580;color:#1d201b}
 .hotspot{position:absolute;background:transparent;border:0;padding:0;touch-action:manipulation;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .hotspot:focus:not(:focus-visible){outline:0}
-#floor{left:34%;top:75%;width:32%;height:12%;border-radius:50%}
+.mirror-name{
+  position:absolute;bottom:10%;left:50%;transform:translateX(-50%);width:max-content;
+  padding:.15em .42em .22em;visibility:hidden;opacity:0;pointer-events:none;
+  color:#ffe7ab;font:small-caps 600 clamp(10px,1.3cqw,24px)/1 Georgia,serif;letter-spacing:.045em;
+  background:radial-gradient(ellipse at center,#241609f5 20%,#2d1f13bf 56%,transparent 75%);
+  text-shadow:0 1px 2px #1a1008,0 0 .24em #e5a84e,0 0 .6em #d38c36;
+}
+.mirror-name::after{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(to right,transparent,#dfb576 35%,#fff0bf 50%,#dfb576 65%,transparent);
+}
+.speaking .mirror-name{visibility:visible;opacity:1}
+@media(prefers-reduced-motion:no-preference){.speaking .mirror-name{animation:kindle .22s ease-out}}
+@keyframes kindle{from{opacity:0}to{opacity:1}}
+#floor{left:32.24%;top:71.84%;width:35.65%;height:13.6%;border-radius:50%;clip-path:ellipse(50% 50%)}
+#floor svg{width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+.engraving{
+  fill:#dda964;stroke:#29190f;stroke-width:1.55px;stroke-linejoin:round;paint-order:stroke fill;
+  font:600 14px Georgia,serif;letter-spacing:.16px;
+}
+#floor:is(:hover,:focus-visible) .engraving{fill:#ffe3a2}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 #dm{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:.77rem;padding:4px 10px;background:#1a2222dc}
 .notice{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:92%;padding:.4em .9em;color:#fff4de;background:#161c1df0;border:1px solid #aa956e;text-align:center;pointer-events:none;font-size:clamp(.85rem,1.8vmin,1.12rem)}
