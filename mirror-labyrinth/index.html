@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050606"><title>Mirror Labyrinth · Deep Anchor</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=130"></head>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050606"><title>Mirror Labyrinth · Deep Anchor</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=140"></head>
 <body><main aria-label="Mirror Labyrinth">
 <section class="stage" id="stage" aria-label="Ο θάλαμος των καθρεφτών">
 <img id="art" src="./assets/chamber.webp?v=110" alt="Πέντε αριθμημένες πόρτες, έξι καθρέφτες και ένας πέτρινος δίσκος στο δάπεδο.">
@@ -20,21 +20,23 @@
   </g>
 </svg>
 </button>
+<div id="testimony" class="testimony" role="status" aria-atomic="true" hidden>
+<strong id="testimony-name"></strong>
+<p id="testimony-words"></p>
+</div>
 <p id="wrong" class="notice damage" role="status" hidden></p>
 <p id="message" class="notice" role="status" hidden></p>
 </section>
-<p id="mirror-help" class="sr">Πάτησε για ακρόαση. Κράτησε πατημένο τον καθρέφτη, κάνε δεξί κλικ ή πάτησε Shift + Enter για εξέταση.</p>
-<p id="transcript" class="sr"></p>
-<audio id="audio" preload="none"></audio>
+<p id="mirror-help" class="sr">Πάτησε για να διαβάσεις τα λόγια του καθρέφτη. Πάτησε ξανά για κλείσιμο. Κράτησε πατημένο τον καθρέφτη, κάνε δεξί κλικ ή πάτησε Shift + Enter για εξέταση.</p>
 <button id="dm" type="button" hidden>Αφηγητής</button>
 </main>
 <dialog id="inscription" aria-labelledby="inscription-title"><form method="dialog"><h2 id="inscription-title">Η επιγραφή στο δάπεδο</h2><blockquote id="inscription-words"></blockquote>
 <p id="known-found" hidden></p><p id="known-hint" hidden></p><div class="actions"><button value="close" autofocus>Κλείσιμο</button></div></form></dialog>
 <dialog id="choice"><form method="dialog"><small>Οι πέντε πύλες</small><h2 id="choice-title"></h2><p>Αγγίζεις τη λαβή. Θέλεις να την τραβήξεις;</p><div class="actions"><button value="cancel" autofocus>Πίσω</button><button class="gold" value="yes">Τράβηξε τη λαβή</button></div></form></dialog>
 <dialog id="controls"><form method="dialog"><small>Χειριστήρια αφηγητή</small><h2>Mirror Labyrinth</h2>
-<p>Πάτημα στον καθρέφτη για ακρόαση. Παρατεταμένο πάτημα, δεξί κλικ ή Shift + Enter για εξέταση. Πάτημα στον πέτρινο δίσκο για την επιγραφή.</p>
+<p>Πάτησε έναν καθρέφτη για να διαβάσεις τα λόγια του. Παρατεταμένο πάτημα, δεξί κλικ ή Shift + Enter για εξέταση. Πάτημα στον πέτρινο δίσκο για την επιγραφή.</p>
 <button type="button" id="full">Πλήρης οθόνη</button><p>Με επιτυχημένο Intelligence (Investigation), DC 13, μπορείς να δώσεις στην ομάδα το στοιχείο για τον Nyx και την Elora.</p><button type="button" id="give">Δώσε το στοιχείο στην ομάδα</button>
 <details id="solution"><summary>Δες τη λύση ιδιωτικά</summary><p>Η Sirena λέει την αλήθεια. Η έξοδος είναι η πρώτη πύλη από αριστερά.</p><p>Ο Nyx και η Elora θα έλεγαν αλήθεια μαζί, άρα αποκλείεται η τρίτη πύλη. Για ζυγή πύλη θα είχαν δίκιο ο Killua και ο Gogo. Η ξένη επιφάνεια της Jade επιτρέπει να δείτε τον βράχο πίσω από την πέμπτη.</p></details>
 <div class="actions"><button type="button" id="reset">Επαναφορά γρίφου</button><button value="close" autofocus>Κλείσιμο</button></div>
 <div id="reset-confirm" hidden><p>Να επιστρέψει ο γρίφος στην αρχή για όλη την ομάδα;</p><div class="actions"><button type="button" id="keep">Ακύρωση</button><button type="button" id="restart" class="gold">Ναι, επαναφορά</button></div></div></form></dialog>
-<script src="./sdk.js"></script><script src="./puzzle.js?v=130"></script><script src="./app.js?v=130"></script></body></html>
+<script src="./sdk.js"></script><script src="./puzzle.js?v=140"></script><script src="./app.js?v=140"></script></body></html>

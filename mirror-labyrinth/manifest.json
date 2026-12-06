@@ -1,9 +1,9 @@
 {
   "name": "Mirror Labyrinth",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "manifest_version": 1,
   "description": "Οι πέντε πύλες του Deep Anchor. Ένας συνεργατικός γρίφος για τα 4 Κλειδιά.",
   "icon": "https://dimitrisroumantzas-glitch.github.io/five-records-owlbear/mirror-labyrinth/icon.svg",
-  "action": {"title":"Mirror Labyrinth","icon":"https://dimitrisroumantzas-glitch.github.io/five-records-owlbear/mirror-labyrinth/icon.svg","popover":"https://dimitrisroumantzas-glitch.github.io/five-records-owlbear/mirror-labyrinth/index.html?v=130","width":1140,"height":642},
-  "background_url": "https://dimitrisroumantzas-glitch.github.io/five-records-owlbear/mirror-labyrinth/background.html?v=130"
+  "action": {"title":"Mirror Labyrinth","icon":"https://dimitrisroumantzas-glitch.github.io/five-records-owlbear/mirror-labyrinth/icon.svg","popover":"https://dimitrisroumantzas-glitch.github.io/five-records-owlbear/mirror-labyrinth/index.html?v=140","width":1140,"height":642},
+  "background_url": "https://dimitrisroumantzas-glitch.github.io/five-records-owlbear/mirror-labyrinth/background.html?v=140"
 }

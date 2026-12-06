@@ -2,11 +2,11 @@
 const Labyrinth = (() => {
   const key = "gr.4keys.mirror-labyrinth/state-v1";
   const channel = "gr.4keys.mirror-labyrinth/command-v1";
-  const voices = [
+  const mirrors = [
     ["Sirena", "Η αληθινή έξοδος βρίσκεται ακριβώς αριστερά από τη Δεύτερη Πύλη."],
-    ["Nyx", "Η Elora είναι εκείνη που λέει την αλήθεια."],
+    ["Nyx", "Η Ελόρα είναι εκείνη που λέει την αλήθεια."],
     ["Killua", "Η σωστή πύλη φέρει ζυγό αριθμό."],
-    ["Gogo", "Η Sirena και ο Nyx ψεύδονται και οι δύο."],
+    ["Gogo", "Η Σιρένα και ο Νιξ ψεύδονται και οι δύο."],
     ["Elora", "Η έξοδος βρίσκεται ανάμεσα στη Δεύτερη και την Τέταρτη Πύλη."],
     ["Jade", "Ο ασφαλής δρόμος βρίσκεται πίσω από την τελευταία πύλη στα δεξιά."]
   ];
@@ -43,5 +43,5 @@ const Labyrinth = (() => {
     next.recent = [...(cmd.type === "reset" ? [] : state.recent).slice(-23), cmd.id];
     return next;
   }
-  return {key, channel, voices, bolted, discovery, clue, initial, change};
+  return {key, channel, mirrors, bolted, discovery, clue, initial, change};
 })();

@@ -23,9 +23,17 @@ button.gold{background:#d8b580;color:#1d201b}
   content:"";position:absolute;bottom:0;left:0;right:0;height:1px;
   background:linear-gradient(to right,transparent,#dfb576 35%,#fff0bf 50%,#dfb576 65%,transparent);
 }
-.speaking .mirror-name{visibility:visible;opacity:1}
-@media(prefers-reduced-motion:no-preference){.speaking .mirror-name{animation:kindle .22s ease-out}}
+.hotspot[aria-pressed="true"] .mirror-name{visibility:visible;opacity:1}
+@media(prefers-reduced-motion:no-preference){.hotspot[aria-pressed="true"] .mirror-name{animation:kindle .22s ease-out}}
 @keyframes kindle{from{opacity:0}to{opacity:1}}
+.testimony{
+  position:absolute;top:3%;left:50%;transform:translateX(-50%);pointer-events:none;
+  width:max-content;max-width:92%;padding:.4em 1em .55em;text-align:center;
+  color:#fff5de;background:#15100bf2;border:1px solid #a68a56;border-radius:4px;
+  box-shadow:0 3px 14px #0009;font:clamp(.875rem,2cqw,1.5rem)/1.35 Georgia,serif;
+}
+.testimony strong{display:block;color:#ffda92;font-size:.85em;letter-spacing:.045em}
+.testimony p{margin:.12em 0 0;text-wrap:pretty}
 #floor{left:32.24%;top:71.84%;width:35.65%;height:13.6%;border-radius:50%;clip-path:ellipse(50% 50%)}
 #floor svg{width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
 .engraving{

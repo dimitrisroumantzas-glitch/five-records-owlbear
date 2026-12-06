@@ -18,42 +18,31 @@
   const labels = ["Πρώτη","Δεύτερη","Τρίτη","Τέταρτη","Πέμπτη"];
   let state = game.initial(), role = "", ready = false, door = 0;
   let pending = null, timeout, selectedEpoch = 0;
-  const testimony = $("audio");
-  let playback = 0, noticeTimer, damageTimer;
-  let litMirror = null;
-  function extinguishName() {
-    litMirror?.classList.remove("speaking");
-    litMirror = null;
+  let noticeTimer, damageTimer;
+  let selectedMirror = null;
+  const caption = $("testimony");
+  function clearTestimony() {
+    if (!selectedMirror) return;
+    selectedMirror.setAttribute("aria-pressed", "false");
+    selectedMirror = null;
+    caption.hidden = true;
   }
-  testimony.addEventListener("ended", () => { if (testimony.ended) extinguishName(); });
   function notice(words, duration = 6500) {
     clearTimeout(noticeTimer);
     $("message").textContent = words;
     $("message").hidden = !words;
     if (words) noticeTimer = setTimeout(() => { $("message").hidden = true; }, duration);
   }
-  function stopVoice() {
-    playback++;
-    testimony.pause();
-    extinguishName();
-  }
-  function playVoice(index) {
-    stopVoice();
+  function readMirror(button, name, words) {
+    const alreadySelected = selectedMirror === button;
+    clearTestimony();
+    if (alreadySelected) return;
     notice("");
-    const [name, words] = game.voices[index];
-    litMirror = $("mirror-" + (index + 1));
-    litMirror.classList.add("speaking");
-    $("transcript").textContent = name + " · " + words;
-    const ticket = playback;
-    const clip = "./assets/voices/" + name.toLowerCase() + ".mp3?v=130";
-    if (testimony.getAttribute("src") !== clip) testimony.src = clip;
-    else testimony.currentTime = 0;
-    testimony.play().catch(() => {
-      if (ticket === playback) {
-        extinguishName();
-        notice("Το ηχητικό δεν ξεκίνησε. Πάτησε ξανά τον καθρέφτη.");
-      }
-    });
+    selectedMirror = button;
+    selectedMirror.setAttribute("aria-pressed", "true");
+    $("testimony-name").textContent = name;
+    $("testimony-words").textContent = "«" + words + "»";
+    caption.hidden = false;
   }
   function hotspot(rect, label, id, action) {
     const [left, top, right, bottom] = rect;
@@ -67,8 +56,7 @@
     button.onclick = action;
     return button;
   }
-  document.addEventListener("visibilitychange",() => { if (document.hidden) stopVoice(); });
-  window.addEventListener("pagehide",stopVoice);
+  $("art").addEventListener("click", clearTestimony);
   function controls() {
     const busy = !ready || !!pending;
     for (const button of $("doors").children) button.disabled = busy || state.solved;
@@ -89,13 +77,12 @@
       pending = null; clearTimeout(timeout);
     }
     if (reset || state.solved || attempt) {
-      stopVoice();
+      clearTestimony();
       notice("");
       clearTimeout(damageTimer); $("wrong").hidden = true;
       if ($("choice").open) $("choice").close("cancel");
       if ($("inscription").open) $("inscription").close();
     }
-    if (reset) $("transcript").textContent = "";
     $("doors").hidden = $("mirrors").hidden = $("floor").hidden = state.solved;
     const art = state.solved ? "./assets/beyond.webp" : "./assets/chamber.webp?v=110";
     if ($("art").getAttribute("src") !== art) $("art").src = art;
@@ -141,22 +128,24 @@
     }
   }
   function inspectMirror(index) {
-    stopVoice();
+    clearTestimony();
     if (index !== 5) notice(game.bolted);
     else if (state.found) notice(game.discovery,11000);
     else act("inspect");
   }
-  for (const [i,voice] of game.voices.entries()) {
+  for (const [i,[name,words]] of game.mirrors.entries()) {
     let timer, startX, startY, inspected = false;
-    const button = hotspot(mirrorRects[i],"Καθρέφτης "+voice[0],"mirror-"+(i+1),() => {
-      if (!inspected) playVoice(i);
+    const button = hotspot(mirrorRects[i],"Καθρέφτης "+name,"mirror-"+(i+1),() => {
+      if (!inspected) readMirror(button, name, words);
       inspected = false;
     });
     button.setAttribute("aria-describedby","mirror-help");
+    button.setAttribute("aria-controls","testimony");
+    button.setAttribute("aria-pressed","false");
     const nameplate = document.createElement("span");
     nameplate.className = "mirror-name";
     nameplate.setAttribute("aria-hidden", "true");
-    nameplate.textContent = voice[0];
+    nameplate.textContent = name;
     button.append(nameplate);
     function inspectOnce() {
       clearTimeout(timer);
@@ -181,10 +170,10 @@
   }
   const inscription = Array.from($("floor").querySelectorAll("textPath"), arc => arc.textContent).join(" ");
   $("inscription-words").textContent = "«" + inscription + "»";
-  $("floor").onclick = () => { stopVoice(); $("inscription").showModal(); };
+  $("floor").onclick = () => { clearTestimony(); $("inscription").showModal(); };
   doorRects.forEach((rect,i) => {
     const btn = hotspot(rect,labels[i]+" Πύλη","door-"+(i+1),() => {
-      stopVoice();
+      clearTestimony();
       door = i+1; selectedEpoch = state.epoch; $("choice-title").textContent=labels[i]+" Πύλη";
       $("choice").returnValue = "cancel"; $("choice").showModal();
     });
@@ -195,6 +184,7 @@
   });
   $("dm").onclick = () => {
     if(role !== "GM") return;
+    clearTestimony();
     $("reset-confirm").hidden=true; $("solution").open=false; $("controls").showModal();
   };
   $("give").onclick = () => { $("controls").close(); act("hint"); };
@@ -203,11 +193,11 @@
   $("restart").onclick = () => { $("controls").close(); act("reset"); };
   async function toggleFullscreen() {
     if ($("controls").open) $("controls").close();
-    stopVoice();
+    clearTestimony();
     try {
       if (embedded && isModal) await obr.modal.close(modalId);
       else if (embedded) {
-        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","130");
+        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","140");
         await obr.modal.open({id:modalId,url:url.href,fullScreen:true,hideBackdrop:true,hidePaper:true});
       } else if(document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
@@ -218,6 +208,9 @@
   $("stage").ondblclick = event => { if (event.target === $("art")) toggleFullscreen(); };
   document.addEventListener("keydown",event => {
     if (document.querySelector("dialog[open]") || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Escape" && selectedMirror) {
+      event.preventDefault(); clearTestimony(); return;
+    }
     if (event.key.toLowerCase() === "f" || (isModal && event.key === "Escape")) {
       event.preventDefault(); toggleFullscreen();
     }
