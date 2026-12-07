@@ -197,7 +197,7 @@
     try {
       if (embedded && isModal) await obr.modal.close(modalId);
       else if (embedded) {
-        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","140");
+        const url = new URL("./index.html",location.href); url.searchParams.set("wide","1"); url.searchParams.set("v","141");
         await obr.modal.open({id:modalId,url:url.href,fullScreen:true,hideBackdrop:true,hidePaper:true});
       } else if(document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
